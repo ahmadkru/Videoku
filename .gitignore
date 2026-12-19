@@ -1,0 +1,7 @@
+node_modules/
+out/
+.env
+.codegraph/
+public/audio/
+*.log
+.DS_Store

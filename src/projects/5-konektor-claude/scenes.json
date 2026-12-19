@@ -1,0 +1,90 @@
+{
+  "project_metadata": {
+    "title": "5 Konektor yang Bikin Claude 10x Lebih Powerful",
+    "creator": "Tinton",
+    "resolution": "1080x1920",
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "scene_id": 1,
+      "section": "Hook",
+      "duration_sec": 4,
+      "theme": "light",
+      "badge": "01 // POWER UP",
+      "title": "10X LEBIH POWERFUL",
+      "subtitle": "5 Konektor Wajib untuk Claude",
+      "voice_over": "Cara bikin Claude kamu sepuluh kali lebih powerful dengan lima konektor ini."
+    },
+    {
+      "scene_id": 2,
+      "section": "Intro & Support",
+      "duration_sec": 7,
+      "theme": "light",
+      "badge": "02 // INTRO",
+      "title": "HAI, SAYA TINTON",
+      "subtitle": "Traktir Kopi = Link di Bio",
+      "voice_over": "Hai, saya Tinton. Kalian bisa support saya atau traktir saya kopi supaya saya terus semangat membuat konten dan tutorial gratis lainnya. Link-nya ada di bio. Oke, kita lanjut."
+    },
+    {
+      "scene_id": 3,
+      "section": "Perplexity",
+      "duration_sec": 8,
+      "theme": "dark",
+      "badge": "KONEKTOR #1",
+      "title": "PERPLEXITY",
+      "subtitle": "Deep Research & Real-Time Data",
+      "voice_over": "Pertama, Perplexity. Ini memberikan Claude akses ke research engine paling canggih. Kamu bisa riset topik mendalam dan tarik informasi real-time dari seluruh internet."
+    },
+    {
+      "scene_id": 4,
+      "section": "Firecrawl",
+      "duration_sec": 8,
+      "theme": "light",
+      "badge": "KONEKTOR #2",
+      "title": "FIRECRAWL",
+      "subtitle": "Mata untuk Claude & Riset Kompetitor",
+      "voice_over": "Kedua, Firecrawl. Ini adalah mata untuk Claude. Dia bisa nge-scrape website apa pun, mengambil aset brand, hingga melakukan riset kompetitor secara instan."
+    },
+    {
+      "scene_id": 5,
+      "section": "PostHog",
+      "duration_sec": 8,
+      "theme": "dark",
+      "badge": "KONEKTOR #3",
+      "title": "POSTHOG",
+      "subtitle": "Detektif Bisnis & Deteksi Bug",
+      "voice_over": "Ketiga, PostHog. Ubah Claude jadi detektif pribadi bisnismu. Dia bakal nemuin bug, deteksi di mana kamu kehilangan customer, dan bantu optimasi website kamu."
+    },
+    {
+      "scene_id": 6,
+      "section": "Playwright",
+      "duration_sec": 8,
+      "theme": "light",
+      "badge": "KONEKTOR #4",
+      "title": "PLAYWRIGHT",
+      "subtitle": "Tangan untuk Otomasi Browser",
+      "voice_over": "Keempat, Playwright. Sekarang Claude punya tangan. Dia bisa mengontrol browser, isi formulir otomatis, hingga testing website tanpa perlu bantuan manual."
+    },
+    {
+      "scene_id": 7,
+      "section": "Composio",
+      "duration_sec": 8,
+      "theme": "dark",
+      "badge": "KONEKTOR #5",
+      "title": "COMPOSIO",
+      "subtitle": "Integrasi Semua Aplikasi dalam 1 Langkah",
+      "voice_over": "Kelima, dan yang paling canggih: Composio. Ini menghubungkan Claude ke semua aplikasi yang kamu pakai sekaligus. Gak perlu install satu-satu, semua langsung terintegrasi dalam satu langkah."
+    },
+    {
+      "scene_id": 8,
+      "section": "CTA",
+      "duration_sec": 7,
+      "theme": "accent",
+      "badge": "PANDUAN LENGKAP",
+      "title": "KLIK LINK DI BIO",
+      "subtitle": "Save & Follow @Tinton",
+      "voice_over": "Mau panduan lengkap cara setting-nya? Langsung aja klik link di bio. Jangan lupa save dan follow Tinton, kita belajar bareng memanfaatkan AI, bukan sekadar memakainya."
+    }
+  ]
+}

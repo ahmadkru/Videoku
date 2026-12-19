@@ -1,0 +1,529 @@
+{
+  "name": "Pabrik YouTube Shorts (Claude + ElevenLabs + Creatomate)",
+  "nodes": [
+    {
+      "id": "1-pemicu-sheets",
+      "name": "1 Pemicu Sheets",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "GANTI_DENGAN_URL_GOOGLE_SHEETS_Pabrik_YouTube"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Sheet1"
+        },
+        "event": "rowUpdate",
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "GANTI",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "id": "2-filter-status-proses",
+      "name": "2 Filter Status Proses",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "status",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Proses",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3-claude-tulis-naskah",
+      "name": "3 Claude Tulis Naskah",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "anthropic-beta",
+              "value": "server-side-fallback-2026-07-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 16000, fallbacks: 'default', messages: [{ role: 'user', content: 'Buatkan naskah voice over YouTube Shorts durasi 60 detik (sekitar 140 kata) tentang: ' + $json['Judul Video'] + '. Gunakan bahasa Indonesia santai, menarik, langsung ke inti, tanpa tanda kurung atau petunjuk kamera. Tulis kalimat yang dibacakan saja.' }] }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI",
+          "name": "Claude API (x-api-key)"
+        }
+      }
+    },
+    {
+      "id": "4-ambil-teks-naskah",
+      "name": "4 Ambil Teks Naskah",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\nif (res.stop_reason === 'refusal') throw new Error('Claude menolak permintaan: ' + JSON.stringify(res.stop_details));\nconst naskah = (res.content || []).filter(b => b.type === 'text').map(b => b.text).join('\\n').trim();\nif (!naskah) throw new Error('Naskah kosong dari Claude');\nconst baris = $('2 Filter Status Proses').first().json;\nreturn [{ json: { naskah, judul: baris['Judul Video'], no: baris.No } }];"
+      }
+    },
+    {
+      "id": "5-elevenlabs-suara",
+      "name": "5 ElevenLabs Suara",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/GANTI_DENGAN_VOICE_ID",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.naskah, model_id: 'eleven_multilingual_v2' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI",
+          "name": "ElevenLabs (xi-api-key)"
+        }
+      }
+    },
+    {
+      "id": "6a-drive-upload-audio",
+      "name": "6a Drive Upload Audio",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "name": "suara.mp3",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "GANTI_DENGAN_URL_FOLDER_Audio_Sementara"
+        },
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GANTI",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "6b-drive-bagikan-audio",
+      "name": "6b Drive Bagikan Audio",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GANTI",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "7-creatomate-render",
+      "name": "7 Creatomate Render",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.creatomate.com/v2/renders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ template_id: 'GANTI_DENGAN_TEMPLATE_ID', modifications: { 'Text-1': $('4 Ambil Teks Naskah').first().json.naskah, 'Audio-1': 'https://drive.google.com/uc?export=download&id=' + $('6a Drive Upload Audio').first().json.id } }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI",
+          "name": "Creatomate (Authorization: Bearer ...)"
+        }
+      }
+    },
+    {
+      "id": "8-tunggu-render",
+      "name": "8 Tunggu Render",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        300
+      ],
+      "parameters": {
+        "amount": 25
+      }
+    },
+    {
+      "id": "9-cek-status-render",
+      "name": "9 Cek Status Render",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        300
+      ],
+      "parameters": {
+        "url": "={{ 'https://api.creatomate.com/v2/renders/' + ($('7 Creatomate Render').first().json.id ?? $('7 Creatomate Render').first().json[0]?.id) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "GANTI",
+          "name": "Creatomate (Authorization: Bearer ...)"
+        }
+      }
+    },
+    {
+      "id": "10-unduh-video",
+      "name": "10 Unduh Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        300
+      ],
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "11-drive-simpan-video",
+      "name": "11 Drive Simpan Video",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2420,
+        300
+      ],
+      "parameters": {
+        "name": "={{ 'video_' + $('4 Ambil Teks Naskah').first().json.no + '.mp4' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "GANTI_DENGAN_URL_FOLDER_Video_Siap_Tayang"
+        },
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "GANTI",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "12-tandai-selesai",
+      "name": "12 Tandai Selesai",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        300
+      ],
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "GANTI_DENGAN_URL_GOOGLE_SHEETS_Pabrik_YouTube"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "No"
+          ],
+          "value": {
+            "No": "={{ $('4 Ambil Teks Naskah').first().json.no }}",
+            "Status": "Selesai"
+          },
+          "schema": [
+            {
+              "id": "No",
+              "displayName": "No",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "display": true,
+              "required": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "display": true,
+              "required": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GANTI",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "1 Pemicu Sheets": {
+      "main": [
+        [
+          {
+            "node": "2 Filter Status Proses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2 Filter Status Proses": {
+      "main": [
+        [
+          {
+            "node": "3 Claude Tulis Naskah",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3 Claude Tulis Naskah": {
+      "main": [
+        [
+          {
+            "node": "4 Ambil Teks Naskah",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4 Ambil Teks Naskah": {
+      "main": [
+        [
+          {
+            "node": "5 ElevenLabs Suara",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5 ElevenLabs Suara": {
+      "main": [
+        [
+          {
+            "node": "6a Drive Upload Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6a Drive Upload Audio": {
+      "main": [
+        [
+          {
+            "node": "6b Drive Bagikan Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6b Drive Bagikan Audio": {
+      "main": [
+        [
+          {
+            "node": "7 Creatomate Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7 Creatomate Render": {
+      "main": [
+        [
+          {
+            "node": "8 Tunggu Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8 Tunggu Render": {
+      "main": [
+        [
+          {
+            "node": "9 Cek Status Render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "9 Cek Status Render": {
+      "main": [
+        [
+          {
+            "node": "10 Unduh Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "10 Unduh Video": {
+      "main": [
+        [
+          {
+            "node": "11 Drive Simpan Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "11 Drive Simpan Video": {
+      "main": [
+        [
+          {
+            "node": "12 Tandai Selesai",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

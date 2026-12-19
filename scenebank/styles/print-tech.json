@@ -1,0 +1,11 @@
+{
+  "name": "Print Tech",
+  "palette": {
+    "light_bg": "#F5F4EF",
+    "dark_bg": "#191919",
+    "accent_orange": "#D97757",
+    "ink_black": "#141414",
+    "card_white": "#FFFFFF",
+    "success_green": "#22C55E"
+  }
+}

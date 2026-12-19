@@ -1,0 +1,26 @@
+{
+  "name": "videoku",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Studio video otomatis (Reels/Shorts 9:16) dengan Claude Code + Remotion + ElevenLabs",
+  "type": "module",
+  "scripts": {
+    "start": "remotion studio src/index.ts",
+    "tts": "node scripts/generate-voiceover.mjs",
+    "suara": "node scripts/analisis-suara.mjs",
+    "render:reel": "remotion render src/index.ts Reel-5-konektor-claude out/5-konektor-claude.mp4",
+    "render:animasi": "remotion render src/index.ts Video out/animasi.mp4",
+    "still:animasi": "remotion still src/index.ts Video out/tokoh.png --frame=0",
+    "cek": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "format": "9:16",
+  "resolution": {"width": 1080, "height": 1920},
+  "fps": 30,
+  "rules": {
+    "hook_max_sec": 4,
+    "scene_max_sec": 8,
+    "visual_change_interval_sec": 2.5,
+    "caption_words_per_chunk": 3
+  }
+}
