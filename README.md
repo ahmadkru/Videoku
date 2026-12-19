@@ -36,4 +36,4 @@ Lalu buka `claude` di folder ini dan minta: *"bikin reel tentang ..."* atau *"bi
 Buat `src/projects/<slug>/scenes.json`, daftarkan di `src/projects/index.ts`, lalu `npm run tts -- <slug>` dan
 `npx remotion render src/index.ts Reel-<slug> out/<slug>.mp4`.
 
-> Proyek contoh `5-konektor-claude` berasal dari reel kit dan masih memakai nama kreator aslinya — ganti nama & CTA sebelum dipublikasikan.
+> Proyek contoh `5-konektor-claude` berasal dari reel kit; nama kreator dan CTA sudah disesuaikan (Ahmad Alif, @asdtug.handling).
