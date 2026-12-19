@@ -1,0 +1,80 @@
+{
+  "project_metadata": {
+    "title": "5 Tips Hemat Token Claude",
+    "creator": "Alif",
+    "resolution": "1080x1920",
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "scene_id": 1,
+      "section": "Hook",
+      "duration_sec": 4,
+      "theme": "light",
+      "badge": "01 // HEMAT TOKEN",
+      "title": "TOKEN CEPAT HABIS?",
+      "subtitle": "5 Kebiasaan Kecil, Dampaknya Besar",
+      "voice_over": "Token Claude kamu cepat habis? Coba lima kebiasaan ini."
+    },
+    {
+      "scene_id": 2,
+      "section": "Tips 1",
+      "duration_sec": 7,
+      "theme": "dark",
+      "badge": "TIPS #1",
+      "title": "/CLEAR TIAP GANTI TUGAS",
+      "subtitle": "Obrolan Lama Ikut Dikirim Terus",
+      "voice_over": "Pertama, ketik slash clear tiap ganti tugas. Riwayat obrolan lama ikut dikirim di setiap pesan baru."
+    },
+    {
+      "scene_id": 3,
+      "section": "Tips 2",
+      "duration_sec": 7,
+      "theme": "light",
+      "badge": "TIPS #2",
+      "title": "RINGKAS DENGAN /COMPACT",
+      "subtitle": "Lanjut Kerja Tanpa Beban Riwayat",
+      "voice_over": "Kedua, kalau tugasnya masih sama tapi obrolan sudah panjang, pakai slash compact untuk meringkasnya."
+    },
+    {
+      "scene_id": 4,
+      "section": "Tips 3",
+      "duration_sec": 8,
+      "theme": "dark",
+      "badge": "TIPS #3",
+      "title": "PROMPT YANG SPESIFIK",
+      "subtitle": "Sebut File & Tujuannya",
+      "voice_over": "Ketiga, kasih perintah yang spesifik. Sebut nama file dan tujuannya, supaya Claude tidak membaca seluruh proyek."
+    },
+    {
+      "scene_id": 5,
+      "section": "Tips 4",
+      "duration_sec": 8,
+      "theme": "light",
+      "badge": "TIPS #4",
+      "title": "CLAUDE.MD SINGKAT",
+      "subtitle": "Dibaca di Setiap Sesi",
+      "voice_over": "Keempat, buat file CLAUDE dot MD yang singkat. Isinya dibaca di setiap sesi, jadi tulis yang penting saja."
+    },
+    {
+      "scene_id": 6,
+      "section": "Tips 5",
+      "duration_sec": 7,
+      "theme": "dark",
+      "badge": "TIPS #5",
+      "title": "MODEL SESUAI TUGAS",
+      "subtitle": "Ganti Lewat /model",
+      "voice_over": "Kelima, pilih model sesuai tugas lewat slash model. Tugas ringan tidak perlu model paling besar."
+    },
+    {
+      "scene_id": 7,
+      "section": "CTA",
+      "duration_sec": 6,
+      "theme": "accent",
+      "badge": "SIMPAN DULU",
+      "title": "SAVE BIAR NGGAK LUPA",
+      "subtitle": "Follow @asdtug.handling",
+      "voice_over": "Simpan video ini biar nggak lupa, dan follow Alif untuk tips AI berikutnya."
+    }
+  ]
+}

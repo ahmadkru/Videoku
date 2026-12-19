@@ -9,6 +9,7 @@
     "tts": "node scripts/generate-voiceover.mjs",
     "suara": "node scripts/analisis-suara.mjs",
     "render:reel": "remotion render src/index.ts Reel-5-konektor-claude out/5-konektor-claude.mp4",
+    "render:hemat-token": "remotion render src/index.ts Reel-hemat-token-claude out/hemat-token-claude.mp4",
     "render:animasi": "remotion render src/index.ts Video out/animasi.mp4",
     "still:animasi": "remotion still src/index.ts Video out/tokoh.png --frame=0",
     "cek": "tsc --noEmit"
