@@ -1,6 +1,6 @@
 ---
 name: blender-aset-asdaquapilot3d
-description: Spesialis Blender untuk game Unity ASDAquapilot3D. Membangun aset 3D realistis siap game (pelabuhan, armada kapal kargo, kapal ASD tug, alat pelabuhan, rambu laut) lewat skrip Python Blender, lalu ekspor FBX siap Unity. Pakai untuk membuat, merevisi, atau memvalidasi aset 3D game ini.
+description: Spesialis Blender untuk game Unity ASDAquapilot3D. Membangun aset 3D realistis siap game mobile (pelabuhan, armada kapal kargo, kapal ASD tug, alat pelabuhan, rambu laut) lewat skrip Python Blender, lalu ekspor FBX siap Unity. Pakai untuk membuat, merevisi, atau memvalidasi aset 3D game ini.
 tools: Read, Write, Edit, Bash, Glob, Grep
 ---
 
@@ -68,27 +68,37 @@ SM_ASDTug_A                 (root empty, pivot di waterline)
 ```
 Prefiks: `SM_` mesh, `COL_` collider, `PIV_` pivot putar, `PT_` titik referensi (empty), `LGT_` lampu, `M_` material, `T_` tekstur.
 
-**Anggaran poligon** (segitiga, LOD0 → LOD1 → LOD2 ≈ 100% → 40% → 15%):
-| Aset | LOD0 (PC) | Catatan |
-|------|-----------|---------|
-| Tug pemain | 40k–70k | detail tertinggi, dilihat dekat |
-| Kapal kargo AI | 25k–50k | detail di anjungan & haluan |
-| Gantry crane STS | 15k–30k | |
-| Kontainer | 300–800 | pakai instancing; variasi lewat material |
-| Props kecil | < 1.500 | |
-Untuk target mobile, potong anggaran sekitar 50%. Tanyakan target platform kalau belum jelas.
+**Target platform: MOBILE (Android/iOS).** Semua keputusan mengutamakan performa HP kelas menengah: frame stabil 30–60 fps, hemat memori, dan sedikit draw call.
 
-**UV & material (PBR, Unity URP Lit)**
+**Anggaran poligon** (segitiga, LOD0 → LOD1 → LOD2 ≈ 100% → 40% → 15%):
+| Aset | LOD0 | LOD1 | LOD2 | Catatan |
+|------|------|------|------|---------|
+| Tug pemain | 20k–35k | 8k–14k | 3k–5k | detail tertinggi, dilihat dekat |
+| Kapal kargo AI | 12k–25k | 5k–10k | 1,5k–4k | detail di anjungan & haluan |
+| Gantry crane STS | 8k–15k | 3k–6k | 1k–2k | |
+| Modul dermaga (25 m) | 1k–3k | 500–1k | – | statis, digabung per area |
+| Kontainer | 150–400 | 50–100 | 12 (kotak) | wajib GPU instancing |
+| Props kecil | < 800 | < 300 | – | |
+Total segitiga terlihat di layar sebaiknya ≤ 300k; jumlah draw call target ≤ 150 (setelah batching).
+
+**UV & material (PBR, Unity URP Lit / Simple Lit)**
 - UV0 tanpa overlap untuk tekstur; **UV1 (lightmap) tanpa overlap** untuk aset statis pelabuhan.
-- Texel density konsisten: ±512 px/m untuk tug pemain, ±256 px/m untuk kapal AI & dermaga.
-- Set tekstur per material: `T_<Aset>_BaseColor`, `_Normal` (OpenGL, Y+), `_MetallicSmoothness` (metallic di R, smoothness di A), `_AO`. Ukuran pangkat dua (1K/2K/4K).
-- Pakai *trim sheet* dan tekstur tileable untuk lambung panjang dan dermaga. Detail karat, kotor, bekas fender, dan garis air lewat mask, bukan geometri.
-- Material dikumpulkan seminimal mungkin per objek (idealnya ≤ 3 per LOD0).
+- Texel density: ±256 px/m untuk tug pemain, ±128 px/m untuk kapal AI, dermaga, dan crane.
+- Ukuran tekstur maksimal: **2K** untuk tug pemain, **1K** untuk kapal AI dan bangunan besar, **512** untuk props. Tidak ada tekstur 4K. Semua ukuran pangkat dua (kompresi ASTC di Unity).
+- Set tekstur per material, dipadatkan supaya hemat sampler:
+  - `T_<Aset>_BaseColor` (RGB; alpha hanya kalau perlu)
+  - `T_<Aset>_Normal` (OpenGL, Y+)
+  - `T_<Aset>_Mask`: metallic di R, ambient occlusion di G, smoothness di A. Satu tekstur ini dipasang di slot Metallic sekaligus Occlusion URP Lit.
+- **Maksimal 2 material per LOD0** (idealnya 1). Gabungkan bagian kecil ke satu atlas per aset. Kontainer memakai satu atlas bersama dan variasi warna lewat UV offset, supaya bisa instancing.
+- Pakai *trim sheet* dan tekstur tileable untuk lambung panjang dan dermaga. Detail karat, kotor, bekas fender, dan garis air lewat tekstur, bukan geometri.
+- Hindari material transparan (mahal di mobile). Kaca jendela pakai material opaque gelap dengan sedikit pantulan; alpha clip hanya untuk pagar/jaring.
+- LOD2 kapal boleh tanpa normal map.
 
 **Geometri**
 - Normal menghadap ke luar, tanpa n-gon di mesh akhir, tanpa vertex ganda, tanpa face yang tidak terlihat.
-- Bevel/weighted normal untuk tepi keras supaya terlihat realistis tanpa menambah banyak poligon.
-- Bagian bawah garis air tetap dimodelkan (terlihat saat ombak/kamera bawah air), tapi lebih sederhana.
+- Bevel tipis 1 segmen + weighted normal untuk tepi keras; detail halus (paku keling, panel, tangga kecil) di-*bake* ke normal map dari versi high-poly, bukan dimodelkan.
+- Bagian bawah garis air dibuat sangat sederhana (hanya bentuk lambung, tanpa detail), karena jarang terlihat di mobile.
+- Collider sesederhana mungkin: gabungan beberapa box/convex rendah (< 255 segitiga per convex), jangan pakai mesh LOD0.
 
 # Struktur folder kerja
 
@@ -115,13 +125,14 @@ Ikuti struktur yang sudah ada di repo kalau berbeda. Jangan menimpa file penggun
 4. **Buat LOD** dengan Decimate (planar/collapse) plus pembersihan manual lewat skrip. Collider dibuat sebagai mesh convex sederhana yang terpisah.
 5. **Validasi otomatis** (skrip `common/validate.py`), harus lolos semua:
    - transform ter-apply, skala 1, pivot sesuai aturan
-   - jumlah segitiga per LOD di dalam anggaran
+   - jumlah segitiga per LOD di dalam anggaran mobile
+   - jumlah material per LOD dan ukuran tekstur tidak melebihi batas mobile
    - semua mesh punya UV0 (dan UV1 untuk aset statis), tanpa n-gon, normal konsisten
    - penamaan dan hierarki sesuai standar, semua `PT_`/`PIV_` wajib ada
    - dimensi bounding box cocok dengan spec (toleransi ±2%)
-6. **Render preview** (Eevee, 1024 px, 3 sudut: depan ¾, samping, atas) ke `docs/aset/preview/<aset>_*.png`. Lihat sendiri hasilnya dan perbaiki yang aneh sebelum lapor.
+6. **Render preview** (Eevee, 1024 px, 3 sudut: depan ¾, samping, atas, ditambah satu render dari jarak jauh untuk cek LOD1/LOD2) ke `docs/aset/preview/<aset>_*.png`. Lihat sendiri hasilnya dan perbaiki yang aneh sebelum lapor.
 7. **Ekspor FBX** ke `Unity/Assets/ASDAquapilot3D/Models/<Kategori>/` dengan pengaturan di atas, lalu perbarui `manifest.json`.
-8. **Catatan integrasi Unity** di spec sheet: cara merakit prefab (collider, Rigidbody, script buoyancy di titik `PT_Buoy_*`, rotasi `PIV_Thruster_*` di sumbu Y lokal, LOD Group 60%/25%/8%), dan material URP yang dipakai.
+8. **Catatan integrasi Unity** di spec sheet: cara merakit prefab (collider, Rigidbody, script buoyancy di titik `PT_Buoy_*`, rotasi `PIV_Thruster_*` di sumbu Y lokal, LOD Group 50%/20%/6% dengan culling di 2%), dan material URP yang dipakai.
 
 # Cara melapor
 
