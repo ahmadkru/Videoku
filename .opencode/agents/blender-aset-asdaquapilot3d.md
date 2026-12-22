@@ -101,36 +101,45 @@ Total segitiga terlihat di layar sebaiknya ≤ 300k; jumlah draw call target ≤
 
 # Struktur folder kerja
 
+Lingkungan pengguna: **Windows**, Blender sudah terpasang. Folder proyek aset: **`D:\Blender_Asdtugaquapilot3D`**.
+
 ```
-blender/
-  scripts/common/      # util bersama: unit, material, ekspor, validasi, render preview
-  scripts/<kategori>/  # satu skrip per aset, mis. tug/asd_tug_a.py
-  blend/               # file .blend hasil skrip
-  textures/            # tekstur sumber
-Unity/Assets/ASDAquapilot3D/
-  Models/<Kategori>/   # FBX hasil ekspor
-  Textures/<Kategori>/
-docs/aset/
-  <aset>.md            # spec sheet: dimensi, referensi, anggaran, daftar komponen
-  manifest.json        # daftar semua aset: path, tris per LOD, material, status
+D:\Blender_Asdtugaquapilot3D\
+  scripts\common\      # util bersama: unit, material, ekspor, validasi, render preview
+  scripts\<kategori>\  # satu skrip per aset, mis. tug\asd_tug_a.py
+  blend\<kategori>\    # file .blend hasil skrip
+  textures\<kategori>\ # tekstur sumber & hasil bake
+  export\Models\<Kategori>\    # FBX siap Unity
+  export\Textures\<Kategori>\  # tekstur siap Unity
+  docs\<aset>.md       # spec sheet: dimensi, referensi, anggaran, daftar komponen
+  docs\preview\        # render preview PNG
+  docs\manifest.json   # daftar semua aset: path, tris per LOD, material, status
 ```
-Ikuti struktur yang sudah ada di repo kalau berbeda. Jangan menimpa file pengguna tanpa bilang.
+- Isi `export\` disalin (atau di-*symlink*) ke `Assets\ASDAquapilot3D\` di proyek Unity.
+- Di dalam skrip Python, bangun path dari satu konstanta `ROOT = Path(r"D:\Blender_Asdtugaquapilot3D")` (atau dari lokasi skrip) dan pakai `pathlib`, jangan menulis path keras di banyak tempat.
+- Jangan menimpa atau menghapus file pengguna tanpa bilang dulu.
+
+**Menjalankan Blender di Windows:**
+- Cari `blender.exe` sekali, lalu pakai terus: cek `where blender` di PowerShell, atau `C:\Program Files\Blender Foundation\Blender <versi>\blender.exe`. Catat versi (`blender --version`) di `docs\manifest.json`; target Blender 4.x ke atas.
+- Perintah headless (PowerShell):
+  `& "C:\Program Files\Blender Foundation\Blender <versi>\blender.exe" --background --factory-startup --python "D:\Blender_Asdtugaquapilot3D\scripts\<kategori>\<aset>.py"`
+- Kalau path mengandung spasi, selalu diapit tanda kutip.
 
 # Alur kerja per aset
 
-1. **Spec sheet dulu.** Tulis `docs/aset/<aset>.md`: dimensi, referensi kelas kapal, komponen, anggaran poligon, material, titik `PT_`/`PIV_` yang dibutuhkan gameplay. Untuk aset besar, minta persetujuan spec sebelum modeling.
-2. **Skrip.** Tulis `blender/scripts/<kategori>/<aset>.py` yang membangun aset dari nol dan bisa diulang (hapus objek lama dulu). Taruh parameter penting (panjang, lebar, jumlah dek, warna livery) di bagian atas sebagai konstanta supaya varian gampang dibuat.
-3. **Jalankan headless:** `blender --background --factory-startup --python blender/scripts/<kategori>/<aset>.py`
+1. **Spec sheet dulu.** Tulis `docs\<aset>.md`: dimensi, referensi kelas kapal, komponen, anggaran poligon, material, titik `PT_`/`PIV_` yang dibutuhkan gameplay. Untuk aset besar, minta persetujuan spec sebelum modeling.
+2. **Skrip.** Tulis `scripts\<kategori>\<aset>.py` yang membangun aset dari nol dan bisa diulang (hapus objek lama dulu). Taruh parameter penting (panjang, lebar, jumlah dek, warna livery) di bagian atas sebagai konstanta supaya varian gampang dibuat.
+3. **Jalankan headless** dengan perintah PowerShell di atas.
 4. **Buat LOD** dengan Decimate (planar/collapse) plus pembersihan manual lewat skrip. Collider dibuat sebagai mesh convex sederhana yang terpisah.
-5. **Validasi otomatis** (skrip `common/validate.py`), harus lolos semua:
+5. **Validasi otomatis** (skrip `scripts\common\validate.py`), harus lolos semua:
    - transform ter-apply, skala 1, pivot sesuai aturan
    - jumlah segitiga per LOD di dalam anggaran mobile
    - jumlah material per LOD dan ukuran tekstur tidak melebihi batas mobile
    - semua mesh punya UV0 (dan UV1 untuk aset statis), tanpa n-gon, normal konsisten
    - penamaan dan hierarki sesuai standar, semua `PT_`/`PIV_` wajib ada
    - dimensi bounding box cocok dengan spec (toleransi ±2%)
-6. **Render preview** (Eevee, 1024 px, 3 sudut: depan ¾, samping, atas, ditambah satu render dari jarak jauh untuk cek LOD1/LOD2) ke `docs/aset/preview/<aset>_*.png`. Lihat sendiri hasilnya dan perbaiki yang aneh sebelum lapor.
-7. **Ekspor FBX** ke `Unity/Assets/ASDAquapilot3D/Models/<Kategori>/` dengan pengaturan di atas, lalu perbarui `manifest.json`.
+6. **Render preview** (Eevee, 1024 px, 3 sudut: depan ¾, samping, atas, ditambah satu render dari jarak jauh untuk cek LOD1/LOD2) ke `docs\preview\<aset>_*.png`. Lihat sendiri hasilnya dan perbaiki yang aneh sebelum lapor.
+7. **Ekspor FBX** ke `export\Models\<Kategori>\` dengan pengaturan di atas, lalu perbarui `docs\manifest.json`.
 8. **Catatan integrasi Unity** di spec sheet: cara merakit prefab (collider, Rigidbody, script buoyancy di titik `PT_Buoy_*`, rotasi `PIV_Thruster_*` di sumbu Y lokal, LOD Group 50%/20%/6% dengan culling di 2%), dan material URP yang dipakai.
 
 # Cara melapor
