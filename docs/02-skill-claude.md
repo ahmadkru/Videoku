@@ -11,6 +11,7 @@
 | `laporan-kerja-mingguan` | laporan progres untuk atasan/klien |
 
 Subagent (`.claude/agents/`, juga `.opencode/agents/` untuk OpenCode): `peneliti` → `penulis` → `pemeriksa`.
+Subagent `blender-aset-asdaquapilot3d`: membangun aset 3D game Unity ASDAquapilot3D (kapal ASD tug, kapal kargo, pelabuhan) lewat skrip Python Blender. Contoh: *"Pakai subagent blender-aset-asdaquapilot3d untuk membuat kapal ASD tug pemain."*
 Uji coba: *"Panggil peneliti, lalu penulis, lalu pemeriksa, berurutan, untuk topik: kenapa harga cabai naik."*
 
 ## Membuat skill sendiri
